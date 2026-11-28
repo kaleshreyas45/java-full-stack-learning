@@ -14,62 +14,63 @@
   "concepts": [
     {
       "id": "collections-concept-01",
-      "name": "Collection Hierarchy & Iterable",
-      "definition": "The root type hierarchy of the Java Collections Framework (`Iterable` -> `Collection` -> `List` / `Set` / `Queue`) alongside the separate `Map` hierarchy.",
-      "realWorldExample": "A library catalog uses `Iterable` for any shelf you can walk through, `List` for an ordered reading queue, `Set` for unique ISBNs, and `Map` for ISBN-to-book lookup.",
+      "name": "What is a Collection & The Collections Hierarchy",
+      "definition": "A Collection in Java is a single container object that groups multiple elements (like a list of names, a set of unique IDs, or a queue of tasks) into one unit, with built-in methods to add, remove, search, sort, and loop over them without manual array resizing.",
+      "realWorldExample": "Think of an array like a fixed 5-seat egg carton that cannot grow if you buy a 6th egg. A Collection is like an expandable shopping bag (`List` keeps items in order, `Set` rejects duplicate coupons, `Queue` is a checkout line, and `Map` is a phonebook matching names to numbers).",
       "javaNotes": [
-        "`Iterable<T>` is the root of `Collection<T>`, enabling enhanced `for-each` loops and `forEach(Consumer)`.",
-        "`Collection<T>` defines core group operations (`add`, `remove`, `size`, `contains`, `stream`, `toArray`).",
-        "`List<T>` preserves positional order and allows duplicates; `Set<T>` enforces uniqueness; `Queue<T>`/`Deque<T>` model FIFO/LIFO processing.",
-        "`Map<K, V>` does NOT extend `Collection` because it stores key-value pairs rather than single elements.",
-        "`Collections` (plural) is a utility class of static algorithms (`sort`, `reverse`, `unmodifiableList`), whereas `Collection` (singular) is the root interface."
+        "Why not just arrays? Arrays have a fixed size once created (`new int[5]`) and no built-in `contains()`, `remove()`, or auto-growing methods. Collections grow/shrink automatically and provide ready-made data structures.",
+        "Important `Collection<E>` methods every beginner should know: `add(e)`, `remove(o)`, `contains(o)`, `size()`, `isEmpty()`, `clear()`, `addAll(col)`, and `iterator()`.",
+        "Core hierarchy: `Iterable<T>` (enables `for-each` loops) -> `Collection<E>` -> `List<E>` (ordered, allows duplicates), `Set<E>` (unique elements), and `Queue<E>` / `Deque<E>` (waiting lines / stacks).",
+        "`Map<K, V>` stores `key -> value` pairs instead of single items, so it does NOT extend `Collection`—instead it gives you `keySet()`, `values()`, and `entrySet()` views.",
+        "Important distinction: `Collection` (singular) is the root **interface**; `Collections` (plural) is a **utility class** with static helper methods like `Collections.sort()`, `Collections.reverse()`, and `Collections.max()`.",
+        "When to use what: use `List` when order/duplicates matter, `Set` when uniqueness matters, `Queue`/`Deque` for FIFO/LIFO processing, and `Map` for fast key-based lookup."
       ],
       "whyItExists": {
-        "explanation": "A unified hierarchy lets algorithms and APIs accept general contracts like `Collection` or `List` rather than binding callers to `ArrayList` or `HashSet`.",
-        "designProblemSolved": "Before Java 1.2's Collections Framework, `Vector`, `Hashtable`, and arrays had incompatible APIs with no shared root contract.",
+        "explanation": "Real applications constantly store, search, filter, and sort variable numbers of objects. Collections give you battle-tested, resizable containers behind unified interfaces (`List`, `Set`, `Queue`, `Map`).",
+        "designProblemSolved": "Eliminates fixed-length array limitations and lets you swap implementations (e.g., `ArrayList` -> `LinkedList`, or `HashSet` -> `TreeSet`) without rewriting the rest of your code.",
         "problemsWithoutConcept": [
-          "APIs become tightly coupled to concrete implementations like `ArrayList`.",
-          "Switching from a `List` to a `Set` or `LinkedList` forces caller signatures to change.",
-          "Common traversal (`for-each`) and bulk operations (`addAll`, `stream`) cannot be reused across containers."
+          "With raw arrays, adding a 11th item to a 10-slot array forces you to manually allocate a bigger array and copy every element.",
+          "Every developer would have to write their own search, deduplication, and sorting loops from scratch.",
+          "APIs tied to concrete classes cannot easily switch between ordered, unique, or sorted containers."
         ]
       },
       "basicExample": {
-        "code": "import java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.HashSet;\n\npublic class Main {\n    static void printAll(Collection<String> items) {\n        for (String item : items) {\n            System.out.print(item + \" \");\n        }\n        System.out.println();\n    }\n\n    public static void main(String[] args) {\n        Collection<String> list = new ArrayList<>();\n        list.add(\"A\");\n        list.add(\"A\");\n\n        Collection<String> set = new HashSet<>(list);\n        printAll(list);\n        printAll(set);\n    }\n}",
-        "output": "A A \nA",
-        "beginnerNote": "`Collection<String>` accepts both `ArrayList` (which keeps duplicates) and `HashSet` (which deduplicates).",
+        "code": "import java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.HashSet;\nimport java.util.Iterator;\n\npublic class Main {\n    public static void main(String[] args) {\n        Collection<String> bag = new ArrayList<>();\n        bag.add(\"Asha\");\n        bag.add(\"Ravi\");\n        bag.add(\"Asha\");\n\n        System.out.println(\"Size: \" + bag.size() + \", has Ravi? \" + bag.contains(\"Ravi\"));\n\n        System.out.print(\"For-each: \");\n        for (String name : bag) {\n            System.out.print(name + \" \");\n        }\n        System.out.println();\n\n        Collection<String> unique = new HashSet<>(bag);\n        Iterator<String> it = unique.iterator();\n        System.out.print(\"Iterator on Set: \");\n        while (it.hasNext()) {\n            System.out.print(it.next() + \" \");\n        }\n        System.out.println();\n    }\n}",
+        "output": "Size: 3, has Ravi? true\nFor-each: Asha Ravi Asha \nIterator on Set: Asha Ravi",
+        "beginnerNote": "Every `Collection` gives you `add()`, `contains()`, `size()`, `remove()`, and works with both `for-each` loops and `Iterator`.",
         "walkthrough": {
-          "approach": "Accept the root `Collection<String>` interface in `printAll` so the exact same loop works for both an `ArrayList` and a `HashSet`.",
+          "approach": "Introduce a beginner to `Collection` using core methods (`add`, `size`, `contains`) and two ways to iterate (`for-each` and `Iterator`) across `ArrayList` and `HashSet`.",
           "steps": [
             {
-              "title": "Program to the Collection interface",
-              "detail": "printAll(Collection<String>) iterates using enhanced for-each, which relies only on Iterable."
+              "title": "Create a resizable Collection",
+              "detail": "Collection<String> bag = new ArrayList<>() starts empty and grows automatically as you call bag.add(...)."
             },
             {
-              "title": "Populate a List with duplicates",
-              "detail": "ArrayList keeps both 'A' entries because List allows duplicates."
+              "title": "Use built-in size() and contains()",
+              "detail": "Unlike raw arrays, bag.size() returns 3 and bag.contains('Ravi') searches for 'Ravi' without a manual loop."
             },
             {
-              "title": "Deduplicate with a Set",
-              "detail": "new HashSet<>(list) copies elements into a Set, collapsing duplicates to a single 'A'."
+              "title": "Iterate with for-each and Iterator",
+              "detail": "for-each prints all 3 items in bag, while new HashSet<>(bag).iterator() deduplicates to 2 unique names and walks them with hasNext()/next()."
             }
           ],
-          "flow": "Main passes list ([A, A]) and set ([A]) to printAll(Collection), printing 'A A' and then 'A'.",
+          "flow": "bag stores ['Asha', 'Ravi', 'Asha'] (size 3, contains 'Ravi' = true). For-each prints 'Asha Ravi Asha ', and the HashSet Iterator prints 'Asha Ravi '.",
           "pitfalls": [
-            "Assuming Map extends Collection—Map<K, V> is a separate root interface and cannot be passed to Collection<T> methods."
+            "Trying to pass a Map<K, V> into a method expecting Collection<E>—Map is a separate hierarchy because it holds key-value pairs."
           ],
           "keyLines": [
             {
-              "line": 6,
-              "note": "Accepts any List, Set, or Queue via the root Collection contract."
+              "line": 8,
+              "note": "Programming to the Collection interface keeps your code flexible."
             },
             {
-              "line": 18,
-              "note": "Copy constructor converts a List into a deduplicated Set."
+              "line": 22,
+              "note": "Every Collection is Iterable, giving you a universal Iterator cursor."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`Iterable<T>` exposes `iterator()`, which the compiler desugars enhanced `for (T x : col)` loops into. `Collection<T>` extends `Iterable<T>` to add size, membership, bulk mutation, and `stream()` support, while `Map<K, V>` provides `keySet()`, `values()`, and `entrySet()` views into the `Collection` world.",
+      "howItWorksDetailed": "Because `Collection<E>` extends `Iterable<E>`, any `List`, `Set`, or `Queue` can be traversed using an `Iterator<E>`, an enhanced `for (E item : col)` loop, or `col.forEach(item -> ...)`. `List` adds positional index methods (`get(i)`, `set(i, e)`), `Set` enforces uniqueness, `Queue`/`Deque` adds `offer`/`poll`/`peek`, and `Map<K, V>` bridges into `Collection` via `keySet()`, `values()`, and `entrySet()`.",
       "learningOrder": 1,
       "contentSections": [
         "definition",
@@ -80,65 +81,78 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Immediately point out that `Map<K, V>` does **not** extend `Collection<E>`, and explain how `entrySet()` bridges `Map` back into `Set<Map.Entry<K, V>>`."
+      "interviewTip": "Start with a crisp definition ('a resizable container object with built-in operations'), then explain the `Iterable -> Collection -> List/Set/Queue` tree and why `Map` sits beside it."
     },
     {
       "id": "collections-concept-02",
       "name": "List, ArrayList & LinkedList",
-      "definition": "Ordered, index-accessible collections (`List<E>`) backed either by a dynamically resizing array (`ArrayList`) or a doubly linked node chain (`LinkedList`).",
-      "realWorldExample": "An `ArrayList` stores a paginated feed for fast `get(index)` lookups; a `LinkedList` (or `ArrayDeque`) supports O(1) head/tail operations.",
+      "definition": "`List<E>` is an ordered collection that preserves insertion order, allows duplicates, and lets you access elements by 0-based index; `ArrayList` stores elements in a resizable array, while `LinkedList` stores them in doubly linked nodes.",
+      "realWorldExample": "Use `ArrayList` for a shopping cart or paginated search results where you read by index (`get(i)`); use `LinkedList` (or better yet `ArrayDeque`) when you mainly add/remove at the very front and back.",
       "javaNotes": [
-        "`ArrayList` provides O(1) amortized `add(e)` and O(1) random access `get(i)` because it is backed by an `Object[]` array.",
-        "When `ArrayList` fills its backing array, it allocates a new array ~1.5x larger (`oldCapacity + (oldCapacity >> 1)`) and copies elements via `Arrays.copyOf`.",
-        "Inserting or removing in the middle of an `ArrayList` is O(n) due to shifting subsequent elements.",
-        "`LinkedList` implements both `List<E>` and `Deque<E>` using doubly linked nodes, giving O(1) add/remove at ends when holding a node/iterator, but O(n) `get(i)` traversal and higher per-element memory overhead.",
-        "`ArrayList` implements the marker interface `RandomAccess`; `LinkedList` does not."
+        "Important `List` / `ArrayList` methods: `add(e)`, `add(index, e)`, `get(index)`, `set(index, e)` (replace), `remove(index)`, `remove(Object)`, `contains(o)`, `indexOf(o)`, `size()`, `subList(from, to)`.",
+        "Important `LinkedList` (from `Deque`) methods: `addFirst(e)`, `addLast(e)`, `getFirst()`, `getLast()`, `removeFirst()`, `removeLast()`, `offer(e)`, `poll()`, `peek()`.",
+        "When to use `ArrayList`: 95% of list use cases—O(1) `get(i)`, O(1) amortized append at end, compact memory, and fast CPU cache locality.",
+        "When to use `LinkedList`: Only when you need both `List` and `Deque` contracts or frequent O(1) insertions/deletions at the head/tail (note: middle `add(index, e)` is still O(n) because it must traverse to `index` first!).",
+        "4 ways to iterate a `List`: (1) indexed `for (int i = 0; i < list.size(); i++)` (fast on `ArrayList`, O(n^2) on `LinkedList`!), (2) enhanced `for-each`, (3) `Iterator` / `ListIterator` (supports backward `previous()` and safe `remove()`), (4) `list.forEach(System.out::println)`."
       ],
       "whyItExists": {
-        "explanation": "Arrays have fixed length once allocated; `List` implementations manage resizing and positional ordering automatically.",
-        "designProblemSolved": "Eliminates manual array reallocation, bounds tracking, and element-shifting boilerplate when working with variable-length sequences.",
+        "explanation": "Standard arrays cannot grow or shrink after creation. `List` gives you dynamic sizing plus positional operations (`get`, `set`, `add(index, e)`).",
+        "designProblemSolved": "Lets you choose between contiguous-array speed (`ArrayList`) and doubly-linked node ends (`LinkedList`) behind the exact same `List<E>` interface.",
         "problemsWithoutConcept": [
-          "Fixed-size arrays overflow or waste memory when collection size changes dynamically.",
-          "Manual `System.arraycopy` resizing logic is repeated and error-prone."
+          "Manual `Arrays.copyOf` resizing and element shifting has to be rewritten for every list-like feature.",
+          "Iterating a `LinkedList` with `get(i)` in a `for` loop silently degrades to O(n^2) if you don't understand its node structure."
         ]
       },
       "basicExample": {
-        "code": "import java.util.ArrayList;\nimport java.util.LinkedList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> arrayList = new ArrayList<>();\n        arrayList.add(\"First\");\n        arrayList.add(\"Third\");\n        arrayList.add(1, \"Second\");\n\n        LinkedList<String> linkedList = new LinkedList<>(arrayList);\n        linkedList.addFirst(\"Zero\");\n\n        System.out.println(arrayList.get(1));\n        System.out.println(linkedList);\n    }\n}",
-        "output": "Second\n[Zero, First, Second, Third]",
-        "beginnerNote": "Both preserve insertion order; `ArrayList` excels at `get(index)`, while `LinkedList` exposes `addFirst`/`addLast` from `Deque`.",
+        "code": "import java.util.ArrayList;\nimport java.util.Iterator;\nimport java.util.LinkedList;\nimport java.util.List;\nimport java.util.ListIterator;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> tasks = new ArrayList<>();\n        tasks.add(\"Design\");\n        tasks.add(\"Test\");\n        tasks.add(1, \"Code\");\n        tasks.set(2, \"Deploy\");\n        System.out.println(\"ArrayList: \" + tasks + \", idx 1=\" + tasks.get(1));\n\n        LinkedList<String> dequeList = new LinkedList<>(tasks);\n        dequeList.addFirst(\"Plan\");\n        dequeList.removeLast();\n        System.out.println(\"LinkedList: \" + dequeList);\n\n        System.out.print(\"Reverse ListIterator: \");\n        ListIterator<String> rev = dequeList.listIterator(dequeList.size());\n        while (rev.hasPrevious()) {\n            System.out.print(rev.previous() + \" \");\n        }\n        System.out.println();\n\n        Iterator<String> it = tasks.iterator();\n        while (it.hasNext()) {\n            if (it.next().equals(\"Code\")) {\n                it.remove();\n            }\n        }\n        System.out.println(\"After Iterator.remove: \" + tasks);\n    }\n}",
+        "output": "ArrayList: [Design, Code, Deploy], idx 1=Code\nLinkedList: [Plan, Design, Code]\nReverse ListIterator: Code Design Plan \nAfter Iterator.remove: [Design, Deploy]",
+        "beginnerNote": "Use `ArrayList` (`get`, `set`, `add`) for index-based lists, `LinkedList` (`addFirst`, `removeLast`) for double-ended operations, `ListIterator` for reverse walking, and `Iterator.remove()` for safe deletion.",
         "walkthrough": {
-          "approach": "Insert at an index in `ArrayList` and prepend at the head of `LinkedList` to compare their APIs and ordering.",
+          "approach": "Demonstrate the key `ArrayList` methods (`add`, `add(i, e)`, `set`, `get`), `LinkedList` Deque methods (`addFirst`, `removeLast`), and two iterator patterns (`ListIterator` backward + `Iterator.remove`).",
           "steps": [
             {
-              "title": "Insert by index in ArrayList",
-              "detail": "arrayList.add(1, 'Second') shifts 'Third' right by one slot in the backing array."
+              "title": "Mutate ArrayList by index",
+              "detail": "add(1, 'Code') inserts between 'Design' and 'Test'; set(2, 'Deploy') replaces 'Test' with 'Deploy'; get(1) reads 'Code' in O(1)."
             },
             {
-              "title": "Prepend via Deque API on LinkedList",
-              "detail": "linkedList.addFirst('Zero') links a new head node in O(1) without shifting elements."
+              "title": "Use LinkedList head/tail methods",
+              "detail": "addFirst('Plan') prepends in O(1) and removeLast() drops 'Deploy' in O(1), leaving [Plan, Design, Code]."
             },
             {
-              "title": "Verify indexed access and order",
-              "detail": "arrayList.get(1) reads 'Second' in O(1), and linkedList prints [Zero, First, Second, Third]."
+              "title": "Iterate backwards with ListIterator",
+              "detail": "listIterator(size()) starts at the end and walks backwards via hasPrevious()/previous()."
+            },
+            {
+              "title": "Safely delete with Iterator.remove()",
+              "detail": "Iterator removes 'Code' from tasks without throwing ConcurrentModificationException."
             }
           ],
-          "flow": "arrayList becomes [First, Second, Third], get(1) prints 'Second', and linkedList prepends 'Zero' to print [Zero, First, Second, Third].",
+          "flow": "tasks becomes [Design, Code, Deploy]; dequeList becomes [Plan, Design, Code]; reverse ListIterator prints 'Code Design Plan '; Iterator.remove drops 'Code' leaving [Design, Deploy].",
           "pitfalls": [
-            "Iterating a LinkedList with for (int i = 0; i < list.size(); i++) list.get(i)—that turns an O(n) loop into O(n^2) because every get(i) walks from the head or tail!"
+            "Using for (int i = 0; i < linkedList.size(); i++) linkedList.get(i)—each get(i) walks from head/tail in O(n), making the loop O(n^2)!",
+            "Calling tasks.remove('Code') inside a for-each loop instead of Iterator.remove() or removeIf(), which throws ConcurrentModificationException."
           ],
           "keyLines": [
             {
-              "line": 10,
-              "note": "Shifts elements at index >= 1 right in O(n) time."
+              "line": 12,
+              "note": "ArrayList shifts subsequent elements right in O(n)."
             },
             {
-              "line": 13,
-              "note": "O(1) head insertion via LinkedList's Deque contract."
+              "line": 17,
+              "note": "LinkedList links a new head node in O(1)."
+            },
+            {
+              "line": 22,
+              "note": "Enables O(n) backward iteration without copying the list."
+            },
+            {
+              "line": 31,
+              "note": "Safe deletion during iteration without ConcurrentModificationException."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`ArrayList` starts with a default capacity of 10 on first insertion (lazily allocated in modern JDKs) and grows by 50% on overflow. `LinkedList` allocates a `Node<E>` wrapper per element (`item`, `next`, `prev`), which hurts CPU cache locality compared to `ArrayList`'s contiguous `Object[]`.",
+      "howItWorksDetailed": "`ArrayList` holds an internal `Object[]` (default capacity 10 on first add) and grows by 1.5x (`oldCap + (oldCap >> 1)`) via `Arrays.copyOf` when full. `LinkedList` allocates a `Node<E>` (`item`, `prev`, `next`) per element, so it uses more memory and misses CPU cache lines—meaning `ArrayList` is faster in almost all real workloads.",
       "learningOrder": 2,
       "contentSections": [
         "definition",
@@ -149,64 +163,70 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "In practice, `ArrayList` beats `LinkedList` almost everywhere due to CPU cache locality—even for middle insertions on moderate sizes—and `ArrayDeque` beats `LinkedList` as a queue/stack."
+      "interviewTip": "Always give the 'when to use what' rule: default to `ArrayList` for general lists; use `ArrayDeque` instead of `LinkedList` for queues/stacks; use `LinkedList` only if you specifically need both `List` and `Deque`."
     },
     {
       "id": "collections-concept-03",
       "name": "Set, HashSet, LinkedHashSet & TreeSet",
-      "definition": "Uniqueness-enforcing collections (`Set<E>`) backed by hashing (`HashSet`), hash table + doubly linked insertion chain (`LinkedHashSet`), or a self-balancing Red-Black tree (`TreeSet`).",
-      "realWorldExample": "`HashSet` tracks visited URLs in a crawler, `LinkedHashSet` deduplicates tags while keeping user order, and `TreeSet` maintains a sorted leaderboard.",
+      "definition": "`Set<E>` is a collection that stores only **unique elements** (no duplicates): `HashSet` is unordered & fastest (O(1) avg), `LinkedHashSet` preserves insertion order (O(1) avg), and `TreeSet` keeps elements sorted (O(log n)).",
+      "realWorldExample": "Use `HashSet` for fast membership checks (`seenIds.contains(id)`), `LinkedHashSet` to deduplicate search history while keeping arrival order, and `TreeSet` for a sorted leaderboard or range queries.",
       "javaNotes": [
-        "`HashSet` is backed by a `HashMap` (storing elements as keys and a dummy `PRESENT` object as values), offering O(1) average `add`/`contains`/`remove`.",
-        "`LinkedHashSet` is backed by a `LinkedHashMap`, preserving insertion order at a small memory cost per entry.",
-        "`TreeSet` is backed by a `TreeMap` (Red-Black tree), keeping elements sorted in O(log n) time and implementing `NavigableSet` (`ceiling`, `floor`, `subSet`).",
-        "`HashSet` and `LinkedHashSet` allow one `null` element; `TreeSet` throws `NullPointerException` when comparing `null` with natural ordering."
+        "Important `Set` methods: `add(e)` (returns `false` if duplicate!), `remove(o)`, `contains(o)`, `size()`, `isEmpty()`, `addAll(s)` (union), `retainAll(s)` (intersection), `removeAll(s)` (difference).",
+        "Extra `TreeSet` (`NavigableSet`) methods: `first()`, `last()`, `floor(e)` (`<=`), `ceiling(e)` (`>=`), `lower(e)` (`<`), `higher(e)` (`>`), `subSet(from, to)`, `descendingSet()`.",
+        "How `HashSet` works internally: `HashSet` is literally a wrapper around a `HashMap<E, Object>`! Every `set.add(e)` calls `map.put(e, PRESENT) == null`—so `HashSet` has the exact same bucket array (default 16), load factor (0.75), threshold (12), and collision rules as `HashMap`.",
+        "How to iterate a `Set`: enhanced `for-each`, `Iterator<E>` (supports `it.remove()`), or `set.forEach(...)`. (`Set` has NO `get(index)` because sets are not indexed).",
+        "When to use what: `HashSet` (default for uniqueness/speed), `LinkedHashSet` (uniqueness + insertion order), `TreeSet` (uniqueness + sorted order / range queries)."
       ],
       "whyItExists": {
-        "explanation": "Checking uniqueness in a `List` requires an O(n) linear scan, whereas `Set` implementations enforce uniqueness in O(1) average or O(log n) time.",
-        "designProblemSolved": "Prevents duplicate entries and accelerates membership checks (`contains`) for large datasets.",
+        "explanation": "Checking if an item already exists in a `List` requires scanning elements one by one (O(n)). `Set` enforces uniqueness automatically in O(1) average or O(log n) time.",
+        "designProblemSolved": "Provides fast deduplication, mathematical set operations (union/intersection/difference), and sorted unique ranges.",
         "problemsWithoutConcept": [
-          "Manual `if (!list.contains(x)) list.add(x)` loops degrade to O(n^2) time.",
-          "Maintaining sorted unique elements manually requires repeated sorting."
+          "Repeated `if (!list.contains(x)) list.add(x)` checks degrade to O(n^2) on large datasets.",
+          "Maintaining a sorted, duplicate-free list manually requires binary search + array shifting on every insert."
         ]
       },
       "basicExample": {
-        "code": "import java.util.HashSet;\nimport java.util.LinkedHashSet;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.TreeSet;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> raw = List.of(\"Banana\", \"Apple\", \"Banana\", \"Cherry\");\n        Set<String> hash = new HashSet<>(raw);\n        Set<String> linked = new LinkedHashSet<>(raw);\n        Set<String> tree = new TreeSet<>(raw);\n\n        System.out.println(\"Linked: \" + linked);\n        System.out.println(\"Tree: \" + tree);\n        System.out.println(\"Hash size: \" + hash.size());\n    }\n}",
-        "output": "Linked: [Banana, Apple, Cherry]\nTree: [Apple, Banana, Cherry]\nHash size: 3",
-        "beginnerNote": "All three deduplicate to size 3, but `LinkedHashSet` keeps insertion order while `TreeSet` sorts alphabetically.",
+        "code": "import java.util.HashSet;\nimport java.util.Iterator;\nimport java.util.LinkedHashSet;\nimport java.util.List;\nimport java.util.NavigableSet;\nimport java.util.Set;\nimport java.util.TreeSet;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> raw = List.of(\"Banana\", \"Apple\", \"Banana\", \"Cherry\");\n        Set<String> hash = new HashSet<>(raw);\n        Set<String> linked = new LinkedHashSet<>(raw);\n        NavigableSet<String> tree = new TreeSet<>(raw);\n\n        System.out.println(\"HashSet add 'Apple' again? \" + hash.add(\"Apple\"));\n        System.out.println(\"LinkedHashSet (insertion order): \" + linked);\n        System.out.println(\"TreeSet (sorted): \" + tree + \", ceiling(B)=\" + tree.ceiling(\"B\"));\n\n        Iterator<String> it = linked.iterator();\n        while (it.hasNext()) {\n            if (it.next().equals(\"Apple\")) {\n                it.remove();\n            }\n        }\n        System.out.println(\"Linked after Iterator.remove: \" + linked);\n    }\n}",
+        "output": "HashSet add 'Apple' again? false\nLinkedHashSet (insertion order): [Banana, Apple, Cherry]\nTreeSet (sorted): [Apple, Banana, Cherry], ceiling(B)=Banana\nLinked after Iterator.remove: [Banana, Cherry]",
+        "beginnerNote": "`Set.add()` returns `false` for duplicates; `LinkedHashSet` keeps arrival order, while `TreeSet` sorts elements and supports `ceiling`/`floor` range lookups.",
         "walkthrough": {
-          "approach": "Feed the exact same duplicate-containing list into `HashSet`, `LinkedHashSet`, and `TreeSet` to contrast their ordering guarantees.",
+          "approach": "Compare `HashSet`, `LinkedHashSet`, and `TreeSet` on duplicate input, demonstrate `add()` return value, `TreeSet.ceiling()`, and `Iterator.remove()`.",
           "steps": [
             {
-              "title": "Deduplicate without ordering guarantees (HashSet)",
-              "detail": "HashSet hashes each string into buckets, keeping size 3 in arbitrary bucket order."
+              "title": "Deduplicate via Set constructors",
+              "detail": "All three drop the duplicate 'Banana', leaving 3 unique fruits."
             },
             {
-              "title": "Deduplicate while preserving first-seen order (LinkedHashSet)",
-              "detail": "LinkedHashSet prints [Banana, Apple, Cherry]."
+              "title": "Observe duplicate rejection",
+              "detail": "hash.add('Apple') hashes 'Apple' to its bucket, finds equals() == true, and returns false."
             },
             {
-              "title": "Deduplicate and sort (TreeSet)",
-              "detail": "TreeSet uses String.compareTo to order elements as [Apple, Banana, Cherry]."
+              "title": "Compare ordering & NavigableSet query",
+              "detail": "linked preserves [Banana, Apple, Cherry]; tree sorts to [Apple, Banana, Cherry] and tree.ceiling('B') returns 'Banana'."
+            },
+            {
+              "title": "Iterate and remove safely",
+              "detail": "linked.iterator() removes 'Apple' cleanly via it.remove()."
             }
           ],
-          "flow": "All three sets drop the second 'Banana'. LinkedHashSet prints [Banana, Apple, Cherry], TreeSet prints [Apple, Banana, Cherry], and hash.size() is 3.",
+          "flow": "hash.add('Apple') prints false; linked prints [Banana, Apple, Cherry]; tree prints [Apple, Banana, Cherry] with ceiling(B)=Banana; after removing 'Apple', linked is [Banana, Cherry].",
           "pitfalls": [
-            "Mutating a field of an object that affects its hashCode() or compareTo() after inserting it into a Set—the element becomes stranded in the wrong bucket/tree node and contains()/remove() will fail!"
+            "Putting custom objects in HashSet without overriding both hashCode() and equals()—duplicates won't be detected!",
+            "Inserting null into a TreeSet using natural ordering—throws NullPointerException."
           ],
           "keyLines": [
             {
-              "line": 11,
-              "note": "Preserves first-insertion order while deduplicating."
+              "line": 16,
+              "note": "Delegates to HashMap.put('Apple', PRESENT) == null; returns false for duplicates."
             },
             {
-              "line": 12,
-              "note": "Maintains sorted order in O(log n) via Red-Black tree."
+              "line": 14,
+              "note": "Sorted Red-Black tree supporting ceiling/floor/subSet in O(log n)."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`HashSet` delegates `add(e)` to `map.put(e, PRESENT) == null`. `TreeSet` compares elements using `Comparable` (or a supplied `Comparator`), so two elements are considered duplicates in a `TreeSet` when `compareTo` returns `0`—even if `equals()` is `false`.",
+      "howItWorksDetailed": "`HashSet` creates an internal `HashMap` where your element is the key and a static dummy `Object PRESENT` is the value. Thus, `HashSet` inherits `HashMap`'s bucket array, `0.75` load factor, resizing, and collision handling. `LinkedHashSet` wraps `LinkedHashMap`, and `TreeSet` wraps `TreeMap` (using `compareTo == 0` for uniqueness).",
       "learningOrder": 3,
       "contentSections": [
         "definition",
@@ -217,65 +237,71 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Highlight the backing implementations: `HashSet` wraps `HashMap`, `LinkedHashSet` wraps `LinkedHashMap`, and `TreeSet` wraps `TreeMap`."
+      "interviewTip": "Explain that `HashSet` is backed by `HashMap` (`PRESENT` dummy value) and always mention the `hashCode()`/`equals()` requirement for `HashSet` vs `compareTo() == 0` for `TreeSet`."
     },
     {
       "id": "collections-concept-04",
-      "name": "Map & HashMap Internals",
-      "definition": "A key-value associative structure (`Map<K, V>`) where `HashMap` achieves O(1) average lookup using hash buckets, linked nodes, and balanced trees for high-collision buckets.",
-      "realWorldExample": "Caching user profiles by `userId` (`Map<Long, User>`) or counting word frequencies (`Map<String, Integer>`).",
+      "name": "Map & HashMap Internals (Buckets, Threshold, Sizing & Collisions)",
+      "definition": "`Map<K, V>` stores unique keys mapped to values (`key -> value`). `HashMap` provides O(1) average lookup using an array of hash buckets, resizing automatically when `size > capacity * loadFactor`, and converting high-collision buckets into balanced trees.",
+      "realWorldExample": "Storing 100,000 user profiles by `userId` (`Map<Long, User>`) or counting word frequencies without scanning a list.",
       "javaNotes": [
-        "`HashMap` stores entries in a `Node<K, V>[] table` whose capacity is always a power of 2 (default initial capacity 16, default load factor `0.75`).",
-        "`HashMap` perturbs `key.hashCode()` via `(h = key.hashCode()) ^ (h >>> 16)` so upper hash bits influence low-bit bucket indices `(n - 1) & hash`.",
-        "Since Java 8, when a single bucket reaches `TREEIFY_THRESHOLD = 8` (and table capacity >= 64), the linked list converts into a Red-Black tree (`TreeNode`), improving worst-case lookup from O(n) to O(log n).",
-        "When `size > capacity * loadFactor`, `HashMap` resizes to `2 * capacity` and rehashes entries.",
-        "`HashMap` allows one `null` key (always placed in bucket 0) and multiple `null` values; it is not thread-safe."
+        "Important `Map` / `HashMap` methods: `put(k, v)`, `get(k)`, `getOrDefault(k, def)`, `containsKey(k)`, `containsValue(v)`, `remove(k)`, `putIfAbsent(k, v)`, `computeIfAbsent(k, fn)`, `merge(k, v, fn)`, `keySet()`, `values()`, `entrySet()`, `size()`.",
+        "Default internals: initial capacity = **16 buckets**, load factor = **0.75**, resize threshold = **`16 * 0.75 = 12`**. On the 13th distinct key, `HashMap` doubles to **32 buckets** (threshold **24**) and rehashes.",
+        "Huge-data sizing example (storing **100,000 entries**): if you use `new HashMap<>()`, it resizes 14 times (`16 -> 32 -> ... -> 262,144`), rehashing repeatedly! Instead, compute `100,000 / 0.75 + 1 = 133,334`, which `HashMap` rounds up to the next power of 2 = **`262,144` buckets** (`2^18`), giving **threshold = `262,144 * 0.75 = 196,608`**—so all 100,000 entries insert with **zero resizes**! (In Java 19+, use `HashMap.newHashMap(100_000)`).",
+        "When does a **collision** occur? Whenever two distinct keys `k1` and `k2` (`!k1.equals(k2)`) map to the same bucket index: `(n - 1) & spread(k1.hashCode()) == (n - 1) & spread(k2.hashCode())`—for instance, `\"Aa\"` and `\"BB\"` both have `hashCode() == 2112`, so they *always* collide into the exact same bucket regardless of map size!",
+        "Collision handling (Java 8+): colliding keys chain in a linked list; if a single bucket reaches `TREEIFY_THRESHOLD = 8` nodes AND total capacity `>= 64`, that bucket converts into a Red-Black tree (O(log n) worst-case instead of O(n)).",
+        "3 ways to iterate a `Map`: (1) `for (Map.Entry<K, V> e : map.entrySet())` (most efficient for keys + values), (2) `map.forEach((k, v) -> ...)`, (3) `Iterator<Map.Entry<K, V>>` (safe `it.remove()`)."
       ],
       "whyItExists": {
-        "explanation": "Key-based lookup in a `List` of pairs is O(n); `HashMap` maps keys directly to array indices via hashing for O(1) average retrieval.",
-        "designProblemSolved": "Enables fast, constant-time average indexing by arbitrary domain keys without scanning every record.",
+        "explanation": "Searching a list of 100,000 objects by ID takes up to 100,000 comparisons (O(n)). `HashMap` jumps directly to the right bucket in O(1) average time.",
+        "designProblemSolved": "Provides constant-time average key-value lookup while automatically managing collisions and table growth.",
         "problemsWithoutConcept": [
-          "Linear scans over lists of records scale poorly as data grows.",
-          "Associating arbitrary non-integer keys with values is clumsy with raw arrays."
+          "Linear scans over lists fail to scale on large datasets.",
+          "Poorly sized maps waste CPU rehashing or degrade to slow linked-list scans under heavy collisions."
         ]
       },
       "basicExample": {
-        "code": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> scores = new HashMap<>();\n        scores.put(\"Asha\", 90);\n        scores.put(\"Ravi\", 85);\n        scores.put(\"Asha\", 95);\n\n        System.out.println(\"Asha: \" + scores.get(\"Asha\"));\n        System.out.println(\"Neha: \" + scores.getOrDefault(\"Neha\", 0));\n        System.out.println(\"Size: \" + scores.size());\n    }\n}",
-        "output": "Asha: 95\nNeha: 0\nSize: 2",
-        "beginnerNote": "`put` overwrites the existing value when the key already exists (`equals` returns `true`), keeping `size` at 2.",
+        "code": "import java.util.HashMap;\nimport java.util.Iterator;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        int expectedEntries = 100_000;\n        int initCap = (int) (expectedEntries / 0.75f) + 1;\n        Map<String, Integer> hugeMap = new HashMap<>(initCap);\n\n        // Collision demo: \"Aa\" and \"BB\" both have hashCode() == 2112\n        hugeMap.put(\"Aa\", 1);\n        hugeMap.put(\"BB\", 2);\n        hugeMap.put(\"CC\", 3);\n\n        System.out.println(\"Same hash? \" + (\"Aa\".hashCode() == \"BB\".hashCode()));\n        System.out.println(\"Aa=\" + hugeMap.get(\"Aa\") + \", BB=\" + hugeMap.get(\"BB\"));\n        System.out.println(\"Missing=\" + hugeMap.getOrDefault(\"ZZ\", -1));\n\n        Iterator<Map.Entry<String, Integer>> it = hugeMap.entrySet().iterator();\n        while (it.hasNext()) {\n            if (it.next().getKey().equals(\"CC\")) {\n                it.remove();\n            }\n        }\n        hugeMap.forEach((k, v) -> System.out.println(k + \"->\" + v));\n    }\n}",
+        "output": "Same hash? true\nAa=1, BB=2\nMissing=-1\nAa->1\nBB->2",
+        "beginnerNote": "Size large `HashMap`s upfront with `(int)(n / 0.75f) + 1` to avoid resizes; colliding keys like `\"Aa\"` and `\"BB\"` share a bucket and are separated using `equals()`.",
         "walkthrough": {
-          "approach": "Insert, overwrite, and safely query keys in a `HashMap` using `put`, `get`, and `getOrDefault`.",
+          "approach": "Size a `HashMap` for 100,000 entries (`262,144` buckets, threshold `196,608`), trigger a real hash collision (`\"Aa\"` vs `\"BB\"`), and iterate using both `Iterator` and `forEach`.",
           "steps": [
             {
-              "title": "Insert initial key-value pairs",
-              "detail": "scores.put('Asha', 90) and scores.put('Ravi', 85) hash both keys into buckets."
+              "title": "Pre-size for huge data (zero resizes)",
+              "detail": "(int)(100_000 / 0.75f) + 1 = 133,334; HashMap rounds up to 262,144 buckets with threshold 196,608."
             },
             {
-              "title": "Overwrite existing key",
-              "detail": "scores.put('Asha', 95) hashes to the same bucket, matches 'Asha'.equals('Asha'), and replaces 90 with 95."
+              "title": "Observe a real hash collision",
+              "detail": "'Aa' and 'BB' both have hashCode() == 2112, so both land in the exact same bucket; HashMap chains them and uses equals() to keep both distinct."
             },
             {
-              "title": "Query with fallback",
-              "detail": "getOrDefault('Neha', 0) returns 0 without inserting 'Neha' into the map."
+              "title": "Query with get and getOrDefault",
+              "detail": "hugeMap.get('Aa') returns 1, hugeMap.get('BB') returns 2, and getOrDefault('ZZ', -1) returns -1."
+            },
+            {
+              "title": "Iterate and remove safely",
+              "detail": "entrySet().iterator() removes 'CC' without ConcurrentModificationException, and forEach prints remaining entries."
             }
           ],
-          "flow": "scores ends with 2 entries (Asha->95, Ravi->85). Printing Asha gives 95, Neha gives 0, and size gives 2.",
+          "flow": "'Aa' and 'BB' collide (same hashCode 2112) yet both are retrieved accurately (1 and 2). Iterator removes 'CC', and forEach prints Aa->1 and BB->2.",
           "pitfalls": [
-            "Using mutable objects as HashMap keys or forgetting to override both hashCode() and equals() on custom key classes."
+            "Passing new HashMap<>(100_000) thinking it holds 100,000 items without resizing—100,000 rounds to 131,072 buckets whose threshold is 98,304, so it still resizes right before 100,000!",
+            "Using mutable keys or forgetting to override both hashCode() and equals() on custom key classes."
           ],
           "keyLines": [
             {
-              "line": 9,
-              "note": "Matches existing key via hashCode() + equals() and overwrites value 90 with 95."
+              "line": 8,
+              "note": "Rounds to 262,144 buckets (threshold 196,608) so 100k inserts trigger 0 resizes."
             },
             {
               "line": 12,
-              "note": "Returns fallback 0 for missing keys without mutating the map."
+              "note": "Collides with 'BB' (both hashCode 2112); chained in the same bucket."
             }
           ]
         }
       },
-      "howItWorksDetailed": "On `put(k, v)`, `HashMap` computes `hash = spread(k.hashCode())` and maps to `index = (n - 1) & hash`. If the bucket is empty, a new `Node` is placed there. On collision, it walks the chain/tree checking `e.hash == hash && (e.key == k || k.equals(e.key))`: if found, it replaces `v`; otherwise it appends and treeifies if the bucket hits 8 nodes (when `n >= 64`).",
+      "howItWorksDetailed": "For `n` buckets (always a power of 2), `HashMap` computes `h = key.hashCode(); hash = h ^ (h >>> 16); index = (n - 1) & hash;`. Two keys collide whenever they produce the same `index` (either same `hashCode()`, like `\"Aa\"` and `\"BB\"`, or same low bits modulo `n`). In Java 8+, a bucket with >= 8 entries treeifies into a Red-Black tree once `n >= 64`.",
       "learningOrder": 4,
       "contentSections": [
         "definition",
@@ -286,64 +312,64 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Walk through the Java 8 treeification thresholds clearly: bucket length >= 8 triggers treeification *only* if table capacity >= 64 (otherwise it resizes first), and untreeifies back to a list at <= 6."
+      "interviewTip": "Be ready to do the exact math on the whiteboard: for `N` items, `capacity = nextPowerOfTwo((int)(N / 0.75) + 1)`, and `threshold = capacity * 0.75`. Also keep `\"Aa\"` and `\"BB\"` (both hash `2112`) ready as a live collision example."
     },
     {
       "id": "collections-concept-05",
       "name": "LinkedHashMap & TreeMap",
-      "definition": "Ordered `Map` implementations: `LinkedHashMap` maintains a doubly linked list across entries (insertion or access order), while `TreeMap` maintains entries sorted by key in a Red-Black tree.",
-      "realWorldExample": "`LinkedHashMap` powers in-memory LRU caches; `TreeMap` powers time-series range queries (`subMap`, `floorEntry`).",
+      "definition": "Ordered `Map` implementations: `LinkedHashMap` preserves insertion order (or recent-access order for LRU caches) in O(1) avg, while `TreeMap` keeps keys sorted in a Red-Black tree in O(log n).",
+      "realWorldExample": "Use `LinkedHashMap` for deterministic JSON/CSV column ordering or an LRU cache; use `TreeMap` for sorted leaderboards or time-window queries (`subMap`, `floorEntry`).",
       "javaNotes": [
-        "`LinkedHashMap` extends `HashMap` and links entries in insertion order by default, or in **access order** (`new LinkedHashMap<>(cap, 0.75f, true)`) for LRU caching.",
-        "Overriding `removeEldestEntry(Map.Entry<K, V> eldest)` in `LinkedHashMap` enables automatic bounded cache eviction.",
-        "`TreeMap` implements `NavigableMap` and `SortedMap`, providing O(log n) `put`/`get`/`remove` and range methods (`floorKey`, `ceilingKey`, `subMap`).",
-        "`TreeMap` rejects `null` keys under natural ordering with `NullPointerException`."
+        "Important `LinkedHashMap` features: insertion order by default, or **access order** (`new LinkedHashMap<>(cap, 0.75f, true)`) + overriding `removeEldestEntry` for O(1) LRU eviction.",
+        "Important `TreeMap` (`NavigableMap`) methods: `firstKey()`, `lastKey()`, `floorKey(k)` (`<=`), `ceilingKey(k)` (`>=`), `lowerKey(k)` (`<`), `higherKey(k)` (`>`), `subMap(from, fromInc, to, toInc)`, `descendingMap()`.",
+        "When to use what: `HashMap` (fastest, unordered), `LinkedHashMap` (need insertion or LRU access order), `TreeMap` (need sorted keys or range/nearest-key queries).",
+        "Iterating both: `for (Map.Entry<K, V> e : map.entrySet())`, `map.forEach((k, v) -> ...)`, or `treeMap.descendingMap().entrySet()` for reverse sorted order."
       ],
       "whyItExists": {
-        "explanation": "`HashMap` provides no ordering guarantees; `LinkedHashMap` and `TreeMap` add predictable iteration order or sorted range queries.",
-        "designProblemSolved": "Eliminates manual key sorting (`new ArrayList<>(map.keySet())`) or custom doubly-linked-list + map wiring for LRU eviction.",
+        "explanation": "`HashMap` scrambles key order across hash buckets. `LinkedHashMap` and `TreeMap` give you predictable order or sorted range lookups.",
+        "designProblemSolved": "Eliminates manual key sorting (`new ArrayList<>(map.keySet())`) and custom doubly-linked-list LRU wiring.",
         "problemsWithoutConcept": [
-          "Range queries like 'all events between 10:00 and 12:00' require O(n) scans in a HashMap.",
-          "Building an LRU cache from scratch requires synchronizing a HashMap and a custom doubly linked list."
+          "Range queries like 'all timestamps between 9:00 and 12:00' force an O(n) scan in a `HashMap`.",
+          "Building an LRU cache manually requires synchronizing a `HashMap` and a custom linked list."
         ]
       },
       "basicExample": {
-        "code": "import java.util.LinkedHashMap;\nimport java.util.Map;\nimport java.util.TreeMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> linked = new LinkedHashMap<>();\n        linked.put(\"Zoe\", 1);\n        linked.put(\"Amy\", 2);\n\n        TreeMap<String, Integer> tree = new TreeMap<>(linked);\n        System.out.println(\"Linked keys: \" + linked.keySet());\n        System.out.println(\"Tree firstKey: \" + tree.firstKey());\n        System.out.println(\"Tree ceiling(B): \" + tree.ceilingKey(\"B\"));\n    }\n}",
-        "output": "Linked keys: [Zoe, Amy]\nTree firstKey: Amy\nTree ceiling(B): Zoe",
-        "beginnerNote": "`LinkedHashMap` preserves `[Zoe, Amy]` insertion order; `TreeMap` sorts keys (`Amy`, `Zoe`) and supports `ceilingKey`.",
+        "code": "import java.util.LinkedHashMap;\nimport java.util.Map;\nimport java.util.NavigableMap;\nimport java.util.TreeMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, Integer> linked = new LinkedHashMap<>();\n        linked.put(\"Zoe\", 1);\n        linked.put(\"Amy\", 2);\n        linked.put(\"Max\", 3);\n\n        NavigableMap<String, Integer> tree = new TreeMap<>(linked);\n        System.out.println(\"Linked order: \" + linked.keySet());\n        System.out.println(\"Tree sorted: \" + tree.keySet());\n        System.out.println(\"first=\" + tree.firstKey() + \", ceiling(B)=\" + tree.ceilingKey(\"B\"));\n        System.out.println(\"Reverse Tree: \" + tree.descendingMap().keySet());\n    }\n}",
+        "output": "Linked order: [Zoe, Amy, Max]\nTree sorted: [Amy, Max, Zoe]\nfirst=Amy, ceiling(B)=Max\nReverse Tree: [Zoe, Max, Amy]",
+        "beginnerNote": "`LinkedHashMap` keeps `[Zoe, Amy, Max]` insertion order; `TreeMap` sorts keys `[Amy, Max, Zoe]` and gives `firstKey()`, `ceilingKey()`, and `descendingMap()`.",
         "walkthrough": {
-          "approach": "Compare `LinkedHashMap` insertion order with `TreeMap` sorted order and `NavigableMap` lookup (`ceilingKey`).",
+          "approach": "Insert the same entries into `LinkedHashMap` and `TreeMap` (`NavigableMap`) to compare insertion order, sorted order, `ceilingKey`, and reverse iteration.",
           "steps": [
             {
               "title": "Preserve insertion order in LinkedHashMap",
-              "detail": "linked stores 'Zoe' then 'Amy', so linked.keySet() prints [Zoe, Amy]."
+              "detail": "linked.keySet() outputs [Zoe, Amy, Max] in exact put() order."
             },
             {
               "title": "Sort keys in TreeMap",
-              "detail": "new TreeMap<>(linked) orders keys alphabetically ('Amy', 'Zoe'), making firstKey() 'Amy'."
+              "detail": "new TreeMap<>(linked) orders keys alphabetically: [Amy, Max, Zoe]."
             },
             {
-              "title": "Run a NavigableMap range query",
-              "detail": "ceilingKey('B') finds the least key >= 'B', which is 'Zoe'."
+              "title": "Query bounds and reverse view",
+              "detail": "firstKey() returns 'Amy', ceilingKey('B') returns 'Max' (smallest key >= 'B'), and descendingMap() iterates [Zoe, Max, Amy]."
             }
           ],
-          "flow": "linked.keySet() prints [Zoe, Amy]; tree.firstKey() prints 'Amy'; tree.ceilingKey('B') prints 'Zoe'.",
+          "flow": "linked prints [Zoe, Amy, Max]; tree prints [Amy, Max, Zoe], first=Amy, ceiling(B)=Max, and reverse [Zoe, Max, Amy].",
           "pitfalls": [
-            "Using HashMap when deterministic JSON/report key order is expected, or forgetting that TreeMap uses compareTo == 0 for key equality."
+            "Inserting a null key into TreeMap under natural ordering—throws NullPointerException."
           ],
           "keyLines": [
             {
-              "line": 7,
-              "note": "Maintains predictable insertion order."
+              "line": 8,
+              "note": "Preserves insertion order (or access order when third arg is true)."
             },
             {
-              "line": 14,
-              "note": "NavigableMap O(log n) lookup for the smallest key >= 'B'."
+              "line": 16,
+              "note": "NavigableMap O(log n) sorted queries."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`LinkedHashMap` wraps each `HashMap.Node` into `LinkedHashMap.Entry` with `before` and `after` pointers. In access-order mode, `get()` and `put()` move the accessed entry to the tail (`afterNodeAccess`), leaving the least-recently-used entry at `head`. `TreeMap` stores entries in a Red-Black BST ordered by `Comparable` or `Comparator`.",
+      "howItWorksDetailed": "`LinkedHashMap` extends `HashMap` by adding `before`/`after` pointers to every node. `TreeMap` is a standalone Red-Black binary search tree ordered by `Comparable` or a `Comparator`.",
       "learningOrder": 5,
       "contentSections": [
         "definition",
@@ -354,65 +380,65 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Know `LinkedHashMap`'s constructor `(capacity, loadFactor, true)` + `removeEldestEntry` by heart—it is one of the cleanest ways to implement an O(1) single-threaded LRU cache in Java."
+      "interviewTip": "Keep the choice clear: `HashMap` = O(1) unordered; `LinkedHashMap` = O(1) insertion/LRU order; `TreeMap` = O(log n) sorted + range queries."
     },
     {
       "id": "collections-concept-06",
       "name": "Queue, Deque & PriorityQueue",
-      "definition": "`Queue<E>` models FIFO/priority waiting lines, `Deque<E>` models double-ended queues (both FIFO and LIFO stacks), and `PriorityQueue<E>` orders elements using a binary heap.",
-      "realWorldExample": "`ArrayDeque` backs BFS traversals and undo stacks; `PriorityQueue` backs Dijkstra's shortest path and top-K job schedulers.",
+      "definition": "`Queue<E>` processes elements in FIFO or priority order, `Deque<E>` is a double-ended queue supporting both FIFO queues and LIFO stacks (`ArrayDeque`), and `PriorityQueue<E>` always removes the highest-priority (smallest) element first using a binary heap.",
+      "realWorldExample": "Use `ArrayDeque` for BFS graph traversal, undo stacks, or task queues; use `PriorityQueue` for Dijkstra's shortest path or top-K scheduling.",
       "javaNotes": [
-        "`Queue` offers throwing methods (`add`, `remove`, `element`) and non-throwing/null-returning equivalents (`offer`, `poll`, `peek`).",
-        "`ArrayDeque` is faster than `Stack` (which is synchronized/legacy `Vector`) and uses less memory than `LinkedList`.",
-        "`PriorityQueue` is an unbounded binary **min-heap** by default (`poll()` returns the smallest element in O(log n), `peek()` in O(1)).",
-        "`PriorityQueue`'s `iterator()` does **not** return elements in sorted order—only repeated `poll()` calls yield sorted order.",
-        "`ArrayDeque` and `PriorityQueue` forbid `null` elements (since `poll()` uses `null` to signal an empty queue)."
+        "Important `Queue` methods: `offer(e)` (enqueue, returns `false` if full), `poll()` (dequeue, returns `null` if empty), `peek()` (inspect head, `null` if empty). (Throwing versions: `add`, `remove`, `element`).",
+        "Important `Deque` stack methods: `push(e)`, `pop()`, `peek()`, plus double-ended `offerFirst`/`offerLast`/`pollFirst`/`pollLast`.",
+        "When to use what: use `ArrayDeque` for **both** stacks (faster than legacy `Stack`) and FIFO queues (faster & leaner than `LinkedList`); use `PriorityQueue` when you need min/max extraction in O(log n).",
+        "Iterating a `PriorityQueue` with `for-each` or `Iterator` traverses the internal heap array—NOT sorted order! Always drain with `while (!pq.isEmpty()) pq.poll()` to get sorted order."
       ],
       "whyItExists": {
-        "explanation": "Algorithms like BFS, DFS, expression parsing, and task scheduling need efficient O(1) end-operations or O(log n) priority extraction.",
-        "designProblemSolved": "Replaces legacy synchronized `java.util.Stack` and avoids O(n) `ArrayList.remove(0)` shifts.",
+        "explanation": "Using `ArrayList.remove(0)` as a FIFO queue shifts every remaining element in O(n), and legacy `java.util.Stack` synchronizes every operation unnecessarily.",
+        "designProblemSolved": "Provides O(1) amortized FIFO/LIFO end operations (`ArrayDeque`) and O(log n) priority extraction (`PriorityQueue`).",
         "problemsWithoutConcept": [
-          "Using `ArrayList.remove(0)` as a FIFO queue costs O(n) per dequeue.",
-          "Legacy `java.util.Stack` acquires a synchronized lock on every push/pop and extends `Vector`."
+          "`ArrayList.remove(0)` degrades queue throughput to O(n^2).",
+          "Legacy `Stack` acquires a lock on every push/pop and extends `Vector`."
         ]
       },
       "basicExample": {
-        "code": "import java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.PriorityQueue;\nimport java.util.Queue;\n\npublic class Main {\n    public static void main(String[] args) {\n        Deque<String> stack = new ArrayDeque<>();\n        stack.push(\"A\");\n        stack.push(\"B\");\n        System.out.println(\"Stack pop: \" + stack.pop());\n\n        Queue<Integer> minHeap = new PriorityQueue<>();\n        minHeap.offer(30);\n        minHeap.offer(10);\n        minHeap.offer(20);\n        System.out.println(\"Heap poll: \" + minHeap.poll());\n    }\n}",
-        "output": "Stack pop: B\nHeap poll: 10",
-        "beginnerNote": "`ArrayDeque` acts as a LIFO stack (`push`/`pop`), while `PriorityQueue` always polls the smallest element first (`10`).",
+        "code": "import java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.PriorityQueue;\nimport java.util.Queue;\n\npublic class Main {\n    public static void main(String[] args) {\n        Deque<String> stack = new ArrayDeque<>();\n        stack.push(\"Page1\");\n        stack.push(\"Page2\");\n        System.out.println(\"Stack pop: \" + stack.pop() + \", peek: \" + stack.peek());\n\n        Queue<String> fifo = new ArrayDeque<>();\n        fifo.offer(\"Job1\");\n        fifo.offer(\"Job2\");\n        System.out.println(\"FIFO poll: \" + fifo.poll());\n\n        PriorityQueue<Integer> pq = new PriorityQueue<>();\n        pq.offer(30);\n        pq.offer(10);\n        pq.offer(20);\n        System.out.print(\"PriorityQueue drained: \");\n        while (!pq.isEmpty()) {\n            System.out.print(pq.poll() + \" \");\n        }\n        System.out.println();\n    }\n}",
+        "output": "Stack pop: Page2, peek: Page1\nFIFO poll: Job1\nPriorityQueue drained: 10 20 30",
+        "beginnerNote": "`ArrayDeque` handles both LIFO (`push`/`pop`) and FIFO (`offer`/`poll`) in O(1); drain `PriorityQueue` with `poll()` to get sorted order.",
         "walkthrough": {
-          "approach": "Use `ArrayDeque` as a LIFO stack (`push`/`pop`) and `PriorityQueue` as a min-heap (`offer`/`poll`) in one snippet.",
+          "approach": "Use `ArrayDeque` as both a LIFO stack and FIFO queue, and drain a `PriorityQueue` min-heap with `poll()`.",
           "steps": [
             {
-              "title": "Push and pop with ArrayDeque",
-              "detail": "stack.push('A') then stack.push('B') puts 'B' at the head, so stack.pop() returns 'B' in O(1)."
+              "title": "LIFO stack via ArrayDeque",
+              "detail": "push('Page1'), push('Page2') puts 'Page2' on top; pop() removes 'Page2' and peek() sees 'Page1'."
             },
             {
-              "title": "Offer into PriorityQueue min-heap",
-              "detail": "Offering 30, 10, 20 sifts 10 to the root of the binary heap."
+              "title": "FIFO queue via ArrayDeque",
+              "detail": "offer('Job1'), offer('Job2') then poll() removes 'Job1' first."
             },
             {
-              "title": "Extract minimum with poll()",
-              "detail": "minHeap.poll() removes and returns 10 in O(log n) time."
+              "title": "Drain PriorityQueue in sorted order",
+              "detail": "Offering 30, 10, 20 and polling until empty outputs 10 20 30."
             }
           ],
-          "flow": "stack.pop() prints 'B' (LIFO), and minHeap.poll() prints 10 (smallest priority).",
+          "flow": "Stack pops Page2 (peeks Page1); FIFO polls Job1; PriorityQueue drains 10 20 30.",
           "pitfalls": [
-            "Iterating a PriorityQueue with for-each expecting sorted order—for-each traverses the backing heap array, not sorted order; always poll() in a while (!pq.isEmpty()) loop."
+            "Iterating PriorityQueue with for-each expecting sorted order—only poll() extracts elements in priority order.",
+            "Offering null into ArrayDeque or PriorityQueue—both throw NullPointerException."
           ],
           "keyLines": [
             {
               "line": 8,
-              "note": "Preferred over legacy Stack<String> for LIFO stacks."
+              "note": "Recommended unsynchronized replacement for legacy Stack."
             },
             {
-              "line": 13,
-              "note": "Binary min-heap; pass Comparator.reverseOrder() for a max-heap."
+              "line": 23,
+              "note": "Draining via poll() yields sorted order; for-each does not."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`ArrayDeque` uses a resizable circular `Object[]` array with `head` and `tail` indices, avoiding node allocation. `PriorityQueue` stores a complete binary tree in an `Object[]` array where parent `i` has children `2i + 1` and `2i + 2`.",
+      "howItWorksDetailed": "`ArrayDeque` uses a resizable circular `Object[]` with `head` and `tail` pointers (O(1) at both ends, zero node wrappers). `PriorityQueue` stores a binary min-heap in an `Object[]` (pass `Comparator.reverseOrder()` for a max-heap).",
       "learningOrder": 6,
       "contentSections": [
         "definition",
@@ -423,64 +449,62 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Remember two classic `PriorityQueue` traps: (1) `for (x : pq)` is **not** sorted—only `poll()` is; (2) `PriorityQueue` throws `NullPointerException` if you `offer(null)`."
+      "interviewTip": "State clearly: `ArrayDeque` replaces both `Stack` (LIFO) and `LinkedList` (FIFO queue), and `PriorityQueue` only sorts via `poll()`, not `iterator()`."
     },
     {
       "id": "collections-concept-07",
-      "name": "Comparable vs Comparator",
-      "definition": "`Comparable<T>` defines a class's single natural ordering inside the class (`compareTo(T o)`), whereas `Comparator<T>` defines external, reusable, or multi-criteria orderings (`compare(T a, T b)`).",
-      "realWorldExample": "`String` and `Integer` implement `Comparable` for natural order; an e-commerce catalog uses `Comparator`s to sort products by price, rating, or newest first.",
+      "name": "Comparable vs Comparator (When to Use Which)",
+      "definition": "`Comparable<T>` (`compareTo(T other)`) is implemented **inside the class** to define its single natural/default sort order; `Comparator<T>` (`compare(T a, T b)`) is an **external strategy** used for multiple sort orders, third-party classes you cannot edit, or custom null handling.",
+      "realWorldExample": "`Employee` implements `Comparable<Employee>` to sort naturally by `id`; your UI uses `Comparator`s to let users sort employees by salary, name, or join date.",
       "javaNotes": [
-        "`Comparable<T>` lives in `java.lang` with `int compareTo(T other)`; `Comparator<T>` lives in `java.util` with `int compare(T o1, T o2)`.",
-        "Keep `compareTo` consistent with `equals` (`(x.compareTo(y) == 0) == x.equals(y)`), especially if objects are placed into `TreeSet` or `TreeMap`.",
-        "Never sort integers via `a - b` if values can be large positive/negative—integer overflow can flip the sign; use `Integer.compare(a, b)` or `Comparator.comparingInt(...)`.",
-        "Java 8+ `Comparator.comparing(...).thenComparing(...).reversed()` lets you compose multi-field sorts cleanly without writing manual `if/else` chains."
+        "When to use **`Comparable<T>`** (`java.lang`): (1) You own the source code of the class, AND (2) the class has **one obvious, universal natural order** (like `String` alphabetically, `Integer` numerically, or `Employee` by `id`).",
+        "When to use **`Comparator<T>`** (`java.util`): (1) You need **multiple sort criteria** (by price, rating, or name), (2) you **cannot modify the class** (e.g., a library class or `final` class), or (3) you need **descending** or **null-safe** ordering (`Comparator.nullsFirst` / `nullsLast`).",
+        "Important `Comparator` factory methods (Java 8+): `Comparator.comparing(fn)`, `comparingInt(fn)`, `.thenComparing(fn)`, `.reversed()`, `Comparator.naturalOrder()`, `Comparator.reverseOrder()`, `Comparator.nullsLast(comp)`.",
+        "Overflow rule: Never write `return a.id - b.id;` for arbitrary `int`s—use `Integer.compare(a.id, b.id)` or `Comparator.comparingInt(...)`.",
+        "TreeSet / TreeMap rule: Keep `compareTo` consistent with `equals` (`(a.compareTo(b) == 0) == a.equals(b)`), because `TreeSet`/`TreeMap` treat `compareTo == 0` as equal!"
       ],
       "whyItExists": {
-        "explanation": "Domain objects often have one default sort order (`Comparable`) plus many context-specific sort orders (`Comparator`) used in UIs and reports.",
-        "designProblemSolved": "Separates sorting strategies from the entity class, following the Open/Closed Principle.",
+        "explanation": "Sorting a single `Employee` list by `id` in one screen and by `salary` descending in another is impossible if only one `compareTo` method exists.",
+        "designProblemSolved": "Gives every class one clean default order (`Comparable`) while letting callers plug in unlimited external sort strategies (`Comparator`).",
         "problemsWithoutConcept": [
-          "Hard-coding a single `compareTo` forces you to modify the entity class for every new sort requirement.",
-          "Third-party classes you don't own could never be sorted differently without `Comparator`."
+          "Hard-coding one sort order forces you to rewrite manual sort algorithms for every new report or UI column.",
+          "Third-party classes could never be sorted in custom ways."
         ]
       },
       "basicExample": {
-        "code": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.Comparator;\nimport java.util.List;\n\nclass Product implements Comparable<Product> {\n    final String name;\n    final int price;\n\n    Product(String name, int price) {\n        this.name = name;\n        this.price = price;\n    }\n\n    @Override\n    public int compareTo(Product other) {\n        return this.name.compareTo(other.name);\n    }\n\n    @Override\n    public String toString() {\n        return name + \":\" + price;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Product> items = new ArrayList<>(List.of(\n                new Product(\"Pen\", 20),\n                new Product(\"Book\", 150)\n        ));\n        Collections.sort(items);\n        System.out.println(\"Natural: \" + items);\n\n        items.sort(Comparator.comparingInt(p -> p.price));\n        System.out.println(\"By price: \" + items);\n    }\n}",
-        "output": "Natural: [Book:150, Pen:20]\nBy price: [Pen:20, Book:150]",
-        "beginnerNote": "`Collections.sort(items)` uses `Product.compareTo` (by name), while `items.sort(Comparator...)` overrides it to sort by price.",
+        "code": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.Comparator;\nimport java.util.List;\n\nclass Employee implements Comparable<Employee> {\n    final int id;\n    final String name;\n    final int salary;\n\n    Employee(int id, String name, int salary) {\n        this.id = id;\n        this.name = name;\n        this.salary = salary;\n    }\n\n    @Override\n    public int compareTo(Employee other) {\n        return Integer.compare(this.id, other.id);\n    }\n\n    @Override\n    public String toString() {\n        return id + \":\" + name + \"(\" + salary + \")\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Employee> staff = new ArrayList<>(List.of(\n                new Employee(3, \"Ravi\", 700),\n                new Employee(1, \"Asha\", 900),\n                new Employee(2, \"Neha\", 900)\n        ));\n\n        Collections.sort(staff);\n        System.out.println(\"Comparable (by id): \" + staff);\n\n        staff.sort(Comparator.comparingInt((Employee e) -> e.salary).reversed()\n                .thenComparing(e -> e.name));\n        System.out.println(\"Comparator (salary desc, name asc): \" + staff);\n    }\n}",
+        "output": "Comparable (by id): [1:Asha(900), 2:Neha(900), 3:Ravi(700)]\nComparator (salary desc, name asc): [1:Asha(900), 2:Neha(900), 3:Ravi(700)]",
+        "beginnerNote": "Use `Comparable` (`Collections.sort(staff)`) for the single natural order (`id`), and `Comparator` (`staff.sort(...)`) for custom multi-field sorts (`salary` desc, then `name` asc).",
         "walkthrough": {
-          "approach": "Implement natural alphabetical ordering via `Comparable<Product>` and apply an alternate price ordering via `Comparator.comparingInt`.",
+          "approach": "Show both `Comparable` (natural order by `id` inside `Employee`) and `Comparator` (external multi-field sort by `salary` descending, then `name` ascending).",
           "steps": [
             {
-              "title": "Define natural ordering inside Product",
-              "detail": "Product implements Comparable<Product> and delegates compareTo to name.compareTo(other.name)."
+              "title": "Define natural order with Comparable",
+              "detail": "Employee.compareTo uses Integer.compare(this.id, other.id) so Collections.sort(staff) sorts 1, 2, 3."
             },
             {
-              "title": "Sort by natural order",
-              "detail": "Collections.sort(items) sorts [Book:150, Pen:20]."
-            },
-            {
-              "title": "Sort by external Comparator",
-              "detail": "items.sort(Comparator.comparingInt(p -> p.price)) re-orders to [Pen:20, Book:150]."
+              "title": "Define custom multi-field order with Comparator",
+              "detail": "Comparator.comparingInt(salary).reversed().thenComparing(name) sorts highest salary first (900 before 700) and breaks ties alphabetically (Asha before Neha)."
             }
           ],
-          "flow": "First sort prints [Book:150, Pen:20] (alphabetical); second sort prints [Pen:20, Book:150] (ascending price).",
+          "flow": "Collections.sort(staff) sorts by id [1, 2, 3]; staff.sort(...) sorts by salary descending then name ascending.",
           "pitfalls": [
-            "Returning a - b in compare(a, b) for arbitrary ints—for Integer.MIN_VALUE and 1, subtraction overflows and returns the wrong sign! Always use Integer.compare(a, b)."
+            "Writing return this.id - other.id; (integer overflow risk for large/negative ints)—always use Integer.compare.",
+            "Putting .reversed() at the very end of comparingInt(salary).thenComparing(name).reversed()—that reverses BOTH salary and name instead of only salary!"
           ],
           "keyLines": [
             {
-              "line": 6,
-              "note": "Defines the single natural ordering inside the class."
+              "line": 18,
+              "note": "Comparable: single natural order defined inside the class."
             },
             {
-              "line": 35,
-              "note": "Supplies an external sorting strategy without touching Product."
+              "line": 39,
+              "note": "Comparator: external multi-criteria sort without modifying Employee."
             }
           ]
         }
       },
-      "howItWorksDetailed": "`List.sort(Comparator)` and `Collections.sort` copy the list into an array, sort it using TimSort (a stable hybrid merge/insertion sort in O(n log n) worst-case time), and write the sorted elements back.",
+      "howItWorksDetailed": "`Collections.sort(list)` requires `E extends Comparable<? super E>` and uses TimSort (O(n log n) stable sort). `list.sort(Comparator)` accepts any external `Comparator`, overriding `Comparable` for that call.",
       "learningOrder": 7,
       "contentSections": [
         "definition",
@@ -491,65 +515,65 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Always mention the `a - b` integer-overflow trap and why `Integer.compare(a, b)` or `Comparator.comparingInt(...)` is safer."
+      "interviewTip": "Give the 3-point decision rule: use `Comparable` for 1 natural order you own; use `Comparator` for multiple sort orders, third-party classes, or `nullsFirst`/`nullsLast`."
     },
     {
       "id": "collections-concept-08",
-      "name": "Iterator, ListIterator & Fail-Fast vs Fail-Safe",
-      "definition": "Cursors for traversing and safely removing elements (`Iterator` / `ListIterator`), and the distinction between fail-fast iterators (`ConcurrentModificationException`) and fail-safe/weakly consistent iterators.",
-      "realWorldExample": "Pruning expired sessions from a `List` or `Map` while iterating without triggering `ConcurrentModificationException`.",
+      "name": "Iterating Collections: Iterator, ListIterator & Fail-Fast vs Fail-Safe",
+      "definition": "Java provides four main ways to iterate collections (`for-each`, `Iterator`, `ListIterator`, `forEach` lambda); standard collections use **fail-fast** iterators that throw `ConcurrentModificationException` on direct mid-loop mutation, whereas concurrent collections use **fail-safe / weakly consistent** iterators.",
+      "realWorldExample": "Pruning expired items from an `ArrayList` or `HashMap` while looping without triggering `ConcurrentModificationException`.",
       "javaNotes": [
-        "Standard collections (`ArrayList`, `HashMap`, `HashSet`) return **fail-fast** iterators that track a `modCount` counter; structural modification outside `iterator.remove()` throws `ConcurrentModificationException`.",
-        "Fail-fast is best-effort for bug detection, not a concurrency guarantee.",
-        "`Iterator.remove()` (and `Collection.removeIf(Predicate)` in Java 8+) updates `expectedModCount` safely.",
-        "`ListIterator` supports bidirectional traversal (`hasPrevious`, `previous`), `set()`, and `add()` on `List`s.",
-        "Concurrent collections (`CopyOnWriteArrayList`, `ConcurrentHashMap`) use **snapshot** or **weakly consistent** iterators and never throw `ConcurrentModificationException`."
+        "4 ways to iterate: (1) `for (T x : col)` (cleanest read-only), (2) `Iterator<T>` (`hasNext`/`next`/`remove`), (3) `ListIterator<T>` (bidirectional `previous`/`set`/`add` on `List`), (4) `col.forEach(x -> ...)` (or `map.forEach((k, v) -> ...)`).",
+        "Fail-fast (`ArrayList`, `HashSet`, `HashMap`): tracks `modCount`; calling `col.remove(x)` directly inside `for-each` throws `ConcurrentModificationException`.",
+        "Safe deletion: use `it.remove()` on `Iterator` or `col.removeIf(predicate)` (Java 8+—single O(n) pass on `ArrayList`!).",
+        "Fail-safe / Weakly consistent (`CopyOnWriteArrayList`, `ConcurrentHashMap`): never throw `ConcurrentModificationException` when modified during iteration."
       ],
       "whyItExists": {
-        "explanation": "Modifying a collection's structure directly while an active loop indexes or traverses it causes skipped elements, duplicates, or corrupted state.",
-        "designProblemSolved": "Detects unsafe concurrent/in-loop mutations early (fail-fast) and provides `Iterator.remove()` / `removeIf()` for safe deletion.",
+        "explanation": "Deleting elements directly while an active loop indexes or traverses a collection skips elements or corrupts iteration state.",
+        "designProblemSolved": "Fails fast on buggy direct mutations (`ConcurrentModificationException`) and provides `Iterator.remove()` / `removeIf()` for safe updates.",
         "problemsWithoutConcept": [
-          "Removing item `i` inside an indexed `for` loop shifts element `i+1` into slot `i`, causing the next iteration to skip it silently.",
-          "Concurrent writes during iteration could silently corrupt data without `modCount` checks."
+          "Removing index `i` in a standard `for (int i = 0; ...)` loop shifts `i+1` into `i`, silently skipping the next element.",
+          "Concurrent writes during iteration could silently miss or duplicate elements."
         ]
       },
       "basicExample": {
-        "code": "import java.util.ArrayList;\nimport java.util.Iterator;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = new ArrayList<>(List.of(1, 2, 3, 4));\n        Iterator<Integer> it = nums.iterator();\n        while (it.hasNext()) {\n            if (it.next() % 2 == 0) {\n                it.remove();\n            }\n        }\n        System.out.println(nums);\n    }\n}",
-        "output": "[1, 3]",
-        "beginnerNote": "Calling `it.remove()` instead of `nums.remove(...)` keeps `expectedModCount` in sync and avoids `ConcurrentModificationException`.",
+        "code": "import java.util.ArrayList;\nimport java.util.Iterator;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = new ArrayList<>(List.of(1, 2, 3, 4));\n\n        Iterator<Integer> it = nums.iterator();\n        while (it.hasNext()) {\n            if (it.next() % 2 == 0) {\n                it.remove();\n            }\n        }\n        System.out.println(\"After Iterator.remove: \" + nums);\n\n        nums.addAll(List.of(5, 6));\n        nums.removeIf(n -> n > 3);\n        nums.forEach(n -> System.out.print(n + \" \"));\n        System.out.println();\n    }\n}",
+        "output": "After Iterator.remove: [1, 3]\n1 3",
+        "beginnerNote": "Use `Iterator.remove()` or `removeIf()` to delete safely during iteration, and `forEach` / `for-each` for clean read-only loops.",
         "walkthrough": {
-          "approach": "Remove even numbers during traversal using `Iterator.remove()` rather than `nums.remove()`.",
+          "approach": "Remove even numbers safely with `Iterator.remove()`, filter `> 3` with `removeIf()`, and print remaining items with `forEach()`.",
           "steps": [
             {
-              "title": "Obtain a fail-fast Iterator",
-              "detail": "nums.iterator() captures expectedModCount = nums.modCount."
+              "title": "Delete safely via Iterator.remove()",
+              "detail": "it.next() fetches each number; for 2 and 4, it.remove() updates expectedModCount so no CME is thrown."
             },
             {
-              "title": "Advance with next() before removing",
-              "detail": "it.next() returns each element; for even numbers (2 and 4), it.remove() deletes the last returned item."
+              "title": "Filter in O(n) with removeIf()",
+              "detail": "nums.removeIf(n -> n > 3) drops 5 and 6 in a single pass."
             },
             {
-              "title": "Keep modCount synchronized",
-              "detail": "it.remove() increments modCount and updates expectedModCount so the next hasNext()/next() does not throw."
+              "title": "Iterate with forEach lambda",
+              "detail": "nums.forEach(...) prints '1 3 '."
             }
           ],
-          "flow": "The loop visits 1 (kept), 2 (removed via it.remove()), 3 (kept), and 4 (removed via it.remove()), leaving [1, 3].",
+          "flow": "nums goes [1, 2, 3, 4] -> [1, 3] -> [1, 3, 5, 6] -> [1, 3], printing '1 3 '.",
           "pitfalls": [
-            "Calling nums.remove(val) inside a for-each loop—the hidden Iterator detects modCount != expectedModCount on the next iteration and throws ConcurrentModificationException."
+            "Calling it.remove() twice in a row without calling it.next() in between—throws IllegalStateException.",
+            "Calling nums.remove(...) directly inside a for-each loop—throws ConcurrentModificationException."
           ],
           "keyLines": [
             {
-              "line": 10,
-              "note": "Must call it.next() before calling it.remove()."
+              "line": 12,
+              "note": "Safely deletes during iteration and syncs expectedModCount."
             },
             {
-              "line": 11,
-              "note": "Safely deletes the element and updates expectedModCount."
+              "line": 18,
+              "note": "Java 8+ O(n) single-pass removal on ArrayList."
             }
           ]
         }
       },
-      "howItWorksDetailed": "Each structural mutation (`add`, `remove`, `clear`) increments `modCount` on the collection. The fail-fast iterator checks `if (modCount != expectedModCount) throw new ConcurrentModificationException()` on `next()` and `remove()`. In Java 8+, `nums.removeIf(n -> n % 2 == 0)` is even cleaner and O(n) for `ArrayList`.",
+      "howItWorksDetailed": "Every structural `add`/`remove` increments `modCount`. Fail-fast iterators store `expectedModCount` and throw `ConcurrentModificationException` if `modCount != expectedModCount`. `CopyOnWriteArrayList` avoids this by iterating an immutable snapshot array; `ConcurrentHashMap` uses weakly consistent bucket traversal.",
       "learningOrder": 8,
       "contentSections": [
         "definition",
@@ -560,50 +584,49 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Mention `Collection.removeIf(predicate)` as the modern Java 8+ alternative: for `ArrayList`, `removeIf` compacts elements in a single O(n) pass instead of O(n^2) repeated shifting!"
+      "interviewTip": "Always recommend `removeIf()` over `Iterator.remove()` in Java 8+: on `ArrayList`, `removeIf()` is O(n) total whereas `Iterator.remove()` in a loop is O(n^2)."
     },
     {
       "id": "collections-concept-09",
       "name": "Concurrent & Unmodifiable Collections",
-      "definition": "Thread-safe collections (`ConcurrentHashMap`, `CopyOnWriteArrayList`) designed for concurrent access, and unmodifiable/immutable collections (`List.of`, `Map.of`, `Collections.unmodifiableList`) designed for safe sharing.",
-      "realWorldExample": "An HTTP router shares an immutable `Map.of(...)` route table while a metrics collector aggregates request counts in a `ConcurrentHashMap`.",
+      "definition": "Thread-safe collections (`ConcurrentHashMap`, `CopyOnWriteArrayList`) for multi-threaded sharing, and unmodifiable/immutable collections (`List.of`, `Set.of`, `Map.of`, `List.copyOf`) for read-only safety.",
+      "realWorldExample": "An HTTP server shares an immutable `Map.of(...)` route table while worker threads atomically update metrics in a `ConcurrentHashMap`.",
       "javaNotes": [
-        "`ConcurrentHashMap` uses bucket-level CAS + `synchronized` on individual bin heads (Java 8+), allowing high-concurrency reads without locking and concurrent writes across different buckets.",
-        "`ConcurrentHashMap` forbids both `null` keys and `null` values so `get(key) == null` unambiguously means 'absent' rather than 'mapped to null'.",
-        "`CopyOnWriteArrayList` copies the entire backing array on every write—ideal for tiny, read-heavy listener lists, terrible for write-heavy lists.",
-        "`List.of(...)`, `Set.of(...)`, and `Map.of(...)` (Java 9+) are **truly unmodifiable** and reject `null` elements; `Collections.unmodifiableList(backingList)` is only a **read-only view** over a mutable backing list."
+        "Important `ConcurrentHashMap` atomic methods: `putIfAbsent(k, v)`, `computeIfAbsent(k, fn)`, `computeIfPresent(k, fn)`, `merge(k, v, fn)`.",
+        "Important unmodifiable factories (Java 9+/10+): `List.of(...)`, `Set.of(...)`, `Map.of(...)`, `List.copyOf(col)`, `Set.copyOf(col)`, `Map.copyOf(map)`—all reject `null`s and throw `UnsupportedOperationException` on mutation.",
+        "When to use what: `ConcurrentHashMap` for shared concurrent key-value state; `CopyOnWriteArrayList` for tiny, read-heavy listener lists; `List.copyOf` / `Map.of` for defensive copies and config tables."
       ],
       "whyItExists": {
-        "explanation": "Plain `HashMap` and `ArrayList` corrupt internal state under concurrent writes, while `Collections.synchronizedMap` serializes every operation behind a single global lock.",
-        "designProblemSolved": "Provides scalable thread-safe concurrency and prevents accidental caller mutation of shared state.",
+        "explanation": "Plain `HashMap` and `ArrayList` corrupt under concurrent writes, while `Collections.synchronizedMap` bottlenecks all threads behind one global lock.",
+        "designProblemSolved": "Provides scalable thread-safe concurrency and prevents callers from mutating returned internal collections.",
         "problemsWithoutConcept": [
-          "Concurrent `HashMap` writes can cause lost updates, infinite loops (pre-Java 8), or corrupted tree bins.",
-          "Returning a mutable `List` from a getter exposes internal state to external modification."
+          "Concurrent `HashMap` updates can lose writes or corrupt buckets.",
+          "Returning a raw internal `List` lets callers mutate your object's private state."
         ]
       },
       "basicExample": {
         "code": "import java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.ConcurrentHashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<String, String> routes = Map.of(\"/home\", \"HomeController\", \"/api\", \"ApiController\");\n        ConcurrentHashMap<String, Integer> hits = new ConcurrentHashMap<>();\n        hits.merge(\"/api\", 1, Integer::sum);\n        hits.merge(\"/api\", 1, Integer::sum);\n\n        System.out.println(routes.get(\"/home\"));\n        System.out.println(\"API hits: \" + hits.get(\"/api\"));\n        System.out.println(\"Immutable size: \" + List.copyOf(routes.keySet()).size());\n    }\n}",
         "output": "HomeController\nAPI hits: 2\nImmutable size: 2",
-        "beginnerNote": "`Map.of` creates an unmodifiable config map, while `ConcurrentHashMap.merge` atomically increments hit counts.",
+        "beginnerNote": "`Map.of` creates an immutable config map, while `ConcurrentHashMap.merge` atomically increments hit counts.",
         "walkthrough": {
           "approach": "Pair a Java 9+ unmodifiable `Map.of` lookup table with an atomic `ConcurrentHashMap.merge` counter.",
           "steps": [
             {
               "title": "Create an unmodifiable lookup map",
-              "detail": "Map.of('/home', ..., '/api', ...) builds a compact, immutable map that throws UnsupportedOperationException on put/remove."
+              "detail": "Map.of('/home', ..., '/api', ...) builds a compact, immutable map that rejects mutations and nulls."
             },
             {
               "title": "Atomically update counts in ConcurrentHashMap",
-              "detail": "hits.merge('/api', 1, Integer::sum) atomically initializes '/api' to 1 and then sums 1 + 1 = 2 without external locking."
+              "detail": "hits.merge('/api', 1, Integer::sum) atomically initializes '/api' to 1 and sums 1 + 1 = 2."
             },
             {
-              "title": "Create an unmodifiable copy of keys",
-              "detail": "List.copyOf(routes.keySet()) creates an independent unmodifiable List snapshot."
+              "title": "Snapshot keys safely",
+              "detail": "List.copyOf(routes.keySet()) creates an independent unmodifiable List of size 2."
             }
           ],
           "flow": "routes.get('/home') prints 'HomeController', two atomic merge calls set hits['/api'] = 2, and List.copyOf size is 2.",
           "pitfalls": [
-            "Thinking ConcurrentHashMap makes compound check-then-act sequences like if (!map.containsKey(k)) map.put(k, v) thread-safe—always use atomic methods like putIfAbsent, computeIfAbsent, or merge!"
+            "Doing if (!map.containsKey(k)) map.put(k, v) on a ConcurrentHashMap—use atomic putIfAbsent, computeIfAbsent, or merge!"
           ],
           "keyLines": [
             {
@@ -617,7 +640,7 @@
           ]
         }
       },
-      "howItWorksDetailed": "In Java 8+, `ConcurrentHashMap` uses `volatile` node fields and `Unsafe`/VarHandle CAS for empty bucket insertion, locking only the first node of a non-empty bucket with `synchronized`. `Map.of` and `List.copyOf` allocate compact immutable structures that have no backing mutable collection.",
+      "howItWorksDetailed": "In Java 8+, `ConcurrentHashMap` uses CAS for empty buckets and `synchronized` on the head node of non-empty buckets, keeping reads lock-free. `List.copyOf` / `Map.of` create detached immutable structures (unlike `Collections.unmodifiableList`, which is a live view).",
       "learningOrder": 9,
       "contentSections": [
         "definition",
@@ -628,7 +651,7 @@
         "realWorldExample",
         "interviewTip"
       ],
-      "interviewTip": "Always distinguish `Collections.unmodifiableList(list)` (a **view**—mutating the original `list` still shows through!) from `List.copyOf(list)` (a **structural unmodifiable copy**)."
+      "interviewTip": "Always distinguish `Collections.unmodifiableList(list)` (a live **view**) from `List.copyOf(list)` (a detached **snapshot**)."
     }
   ],
   "interviewQuestions": {
